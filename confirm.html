@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirm Your Order - ULU Global</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .order-summary-section h2 {
+        text-align: center;
+        color: #004080;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #004080;
+    }
+    .drink-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eee;
+    }
+    .drink-name {
+        flex-grow: 1;
+        font-weight: bold;
+    }
+    .quantity-controls {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .quantity-controls input[type="number"] {
+        width: 60px;
+        padding: 8px;
+        text-align: center;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    .quantity-controls button {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+    .quantity-controls button:hover {
+        background-color: #0056b3;
+    }
+    .total-amount-display {
+        font-size: 1.5em;
+        font-weight: bold;
+        text-align: right;
+        margin-top: 20px;
+        color: #004080;
+    }
+    .total-amount-display span {
+        font-size: 1.2em;
+        color: #e57373;
+    }
+    .navigation-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 30px;
+      gap: 15px;
+    }
+    .navigation-buttons button,
+    .navigation-buttons a {
+      flex-grow: 1;
+      text-align: center;
+    }
+    .remove-item-btn {
+        background-color: #dc3545;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9em;
+        margin-left: 10px;
+    }
+    .remove-item-btn:hover {
+        background-color: #c82333;
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <h1>Confirm Your Order</h1>
+  </header>
+
+  <div class="page-container">
+    <div class="order-summary-section">
+      <h2>Order Summary</h2>
+      <div id="orderSummary"></div>
+      <div class="total-amount-display">
+        Total: ₦<span id="totalAmountDisplay">0</span>
+      </div>
+    </div>
+    <div class="navigation-buttons">
+      <a href="dashboard.html" class="button">Continue Shopping</a>
+      <button onclick="finalizeOrder()" class="button">Proceed to Payment</button>
+    </div>
+  </div>
+
+  <script>
+    let currentOrder = { cartItems: [] };
+
+    document.addEventListener("DOMContentLoaded", function() {
+      const selectedDrinks = JSON.parse(localStorage.getItem("uluSelectedDrinks")) || [];
+
+      if (selectedDrinks.length > 0) {
+        currentOrder.cartItems = selectedDrinks;
+        displayOrderSummary();
+      } else {
+        document.getElementById("orderSummary").innerHTML = '<p>No items selected. Please <a href="dashboard.html">select your drinks</a> first.</p>';
+        document.querySelector(".total-amount-display").style.display = 'none';
+        document.querySelector(".navigation-buttons button").disabled = true;
+      }
+    });
+
+    function displayOrderSummary() {
+      const orderSummaryDiv = document.getElementById("orderSummary");
+      orderSummaryDiv.innerHTML = '';
+      if (currentOrder.cartItems.length === 0) {
+          orderSummaryDiv.innerHTML = '<p>Your cart is empty. Please add items to proceed.</p>';
+          document.querySelector(".navigation-buttons button").disabled = true;
+      } else {
+          document.querySelector(".navigation-buttons button").disabled = false;
+          currentOrder.cartItems.forEach((item, index) => {
+            const itemDiv = document.createElement("div");
+            itemDiv.classList.add("drink-item");
+            itemDiv.innerHTML = `
+              <span class="drink-name">${item.name}</span>
+              <div class="quantity-controls">
+                <button onclick="updateQuantity(${index}, -1)">-</button>
+                <input type="number" value="${item.quantity}" min="1" onchange="updateQuantity(${index}, 0, this.value)">
+                <button onclick="updateQuantity(${index}, 1)">+</button>
+                <button class="remove-item-btn" onclick="removeItem(${index})">Remove</button>
+              </div>
+              <span class="drink-price">₦${(item.price * item.quantity).toLocaleString()}</span>
+            `;
+            orderSummaryDiv.appendChild(itemDiv);
+          });
+      }
+      calculateTotal();
+    }
+
+    function updateQuantity(index, change, newValue = null) {
+      if (newValue !== null) {
+        currentOrder.cartItems[index].quantity = parseInt(newValue) || 1;
+      } else {
+        currentOrder.cartItems[index].quantity += change;
+      }
+
+      if (currentOrder.cartItems[index].quantity < 1) {
+        currentOrder.cartItems[index].quantity = 1;
+      }
+
+      localStorage.setItem("uluSelectedDrinks", JSON.stringify(currentOrder.cartItems));
+      displayOrderSummary();
+    }
+    
+    function removeItem(index) {
+        // Get the name of the item to be removed before splicing
+        const removedItemName = currentOrder.cartItems[index].name;
+        
+        // Remove the item from the current cart
+        currentOrder.cartItems.splice(index, 1);
+        
+        // Update the persistent selection state to uncheck the item on dashboard
+        const allSelections = JSON.parse(localStorage.getItem("uluAllSelections")) || {};
+        if (allSelections[removedItemName]) {
+            delete allSelections[removedItemName];
+            localStorage.setItem("uluAllSelections", JSON.stringify(allSelections));
+        }
+
+        // Save the updated list to localStorage
+        localStorage.setItem("uluSelectedDrinks", JSON.stringify(currentOrder.cartItems));
+        
+        // Re-render the order summary
+        displayOrderSummary();
+    }
+
+    function calculateTotal() {
+      const total = currentOrder.cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+      document.getElementById("totalAmountDisplay").textContent = total.toLocaleString();
+      currentOrder.totalAmount = total;
+      return total;
+    }
+
+    function finalizeOrder() {
+        if (currentOrder.cartItems.length === 0) {
+            alert("Your cart is empty. Please add items before proceeding.");
+            return;
+        }
+
+      currentOrder.timestamp = new Date().toISOString();
+      currentOrder.isConfirmed = false;
+
+      let uluOrderHistory = JSON.parse(localStorage.getItem("uluOrderHistory")) || [];
+      const pendingOrderIndex = uluOrderHistory.findIndex(order => !order.isConfirmed);
+
+      if (pendingOrderIndex > -1) {
+          uluOrderHistory[pendingOrderIndex] = currentOrder;
+      } else {
+          uluOrderHistory.push(currentOrder);
+      }
+
+      localStorage.setItem("uluOrderHistory", JSON.stringify(uluOrderHistory));
+      window.location.href = "payment.html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+/*
+ * ULU Global Soft Drinks - Main Stylesheet
+ *
+ * This file contains all CSS styles for the ULU Global web application.
+ * Styles are organized into sections for better readability and maintenance.
+ */
+
+/* ==========================================================================
+   1. General / Global Styles
+   ========================================================================== */
+   body {
+    font-family: 'Arial', sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    color: #333; /* Default text color for most pages */
+    background-color: #f4f4f4; /* A light background for general pages */
+}
+
+/* Page Container - Common wrapper for content on most pages */
+.page-container {
+    max-width: 900px; /* Wider container for content */
+    margin: 20px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Page Header - Common header style for most pages */
+.page-header {
+    background-color: #004080; /* Primary brand color */
+    color: white;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    margin-bottom: 20px; /* Space below header */
+}
+
+.page-header h1 {
+    margin: 0; /* Remove default margin for header titles */
+    font-size: 2em;
+}
+
+/* General Form Element Styling */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+    color: #333; /* Darker text for labels */
+}
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="password"],
+textarea {
+    width: calc(100% - 22px); /* Account for padding and border */
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1em;
+}
+
+/* General Button Styling (used across multiple pages) */
+.button,
+button[type="submit"],
+.navigation-buttons button { /* Applying to both button tags and anchor tags with .button class */
+    padding: 12px 25px;
+    font-size: 1.1em;
+    background-color: #004080; /* Primary brand color */
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none; /* For anchor tags */
+    display: inline-block; /* For anchor tags to behave like buttons */
+    transition: background-color 0.3s ease;
+}
+
+.button:hover,
+button[type="submit"]:hover,
+.navigation-buttons button:hover {
+    background-color: #0059b3; /* Slightly darker shade on hover */
+}
+
+/* Headings within page containers */
+.page-container h2 {
+    color: #004080;
+    margin-top: 0;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Horizontal rule/separator */
+hr {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 20px 0;
+}
+
+/* Helper Class */
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   2. Login/Signup Page Styles
+   ========================================================================== */
+body.login-page {
+    background: linear-gradient(to right, #0f2027, #203a43, #2c5364); /* Dark gradient background */
+    color: #fff; /* White text for login page */
+    display: flex; /* Centering content */
+    justify-content: center;
+    align-items: center;
+    height: 100vh; /* Full viewport height */
+}
+
+.login-container {
+    background-color: rgba(2, 1, 1, 0.6); /* Semi-transparent dark background */
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    width: 100%;
+    max-width: 400px;
+    box-sizing: border-box; /* Include padding in width */
+}
+
+.login-container h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #00c3ff; /* Bright blue for login title */
+}
+
+.login-container label {
+    color: #fff; /* White labels */
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.login-container input[type="text"],
+.login-container input[type="password"],
+.login-container input[type="email"] {
+    width: calc(100% - 24px); /* Adjust for padding */
+    padding: 12px;
+    margin-bottom: 20px;
+    border: none;
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.9); /* Slightly transparent white input */
+    color: #333;
+}
+
+.login-container .button {
+    width: 100%;
+    padding: 12px;
+    background-color: #00c3ff; /* Bright blue login button */
+    border: none;
+    border-radius: 5px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.login-container .button:hover {
+    background-color: #0099cc; /* Darker blue on hover */
+}
+
+.signup-link {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.signup-link a {
+    color: #00c3ff;
+    text-decoration: none;
+}
+
+.signup-link a:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   3. Dashboard Page (dashboard.html) Styles
+   ========================================================================== */
+.dashboard-container {
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap; /* Allows buttons to wrap on smaller screens */
+}
+
+.tab-button {
+    padding: 10px 20px;
+    border: 1px solid #ccc;
+    background-color: #f0f0f0;
+    cursor: pointer;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+    border-radius: 5px;
+    font-size: 0.9em;
+}
+
+.tab-button:hover {
+    background-color: #e0e0e0;
+}
+
+.tab-button.active {
+    background-color: #004080;
+    color: white;
+    border-color: #004080;
+}
+
+.drink-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  background-color: #f9f9f9;
+}
+
+.drink-name {
+  font-weight: bold;
+  flex-grow: 1;
+}
+
+.drink-price {
+  color: #004080;
+  margin-right: 20px;
+  font-weight: bold;
+}
+
+.drink-quantity {
+  width: 60px;
+  padding: 5px;
+  text-align: center;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+#viewCartBtn {
+    margin-top: 20px;
+    align-self: center;
+    width: 50%;
+}
+
+/* ==========================================================================
+   4. About Page Styles
+   ========================================================================== */
+.about-page body {
+    background-color: #f0f8ff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.about-container {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 35px;
+    background-color: #fff;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    text-align: left;
+    border-top: 8px solid #004080;
+}
+
+.about-container p {
+    font-size: 1.1em;
+    line-height: 1.8;
+}
+
+.about-container a {
+    color: #0059b3;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.about-container a:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   5. Success Page Styles
+   ========================================================================== */
+.success-container {
+    text-align: center;
+}
+
+.success-checkmark {
+    width: 80px;
+    height: auto;
+    margin-bottom: 20px;
+}
+
+.success-message h2 {
+    color: #28a745;
+    margin-bottom: 10px;
+}
+
+.order-receipt-section {
+    background-color: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: left;
+    margin-top: 30px;
+}
+
+.order-receipt-section h3 {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.order-receipt-section p {
+    margin: 5px 0;
+}
+
+.receipt-total {
+    font-size: 1.2em;
+    font-weight: bold;
+    text-align: right;
+    color: #004080;
+}
+
+/* ==========================================================================
+   6. Admin Dashboard Styles
+   ========================================================================== */
+.admin-dashboard {
+  text-align: center;
+}
+
+.admin-dashboard .button {
+    margin: 10px;
+}
+
+.order-box {
+  border: 1px solid #ddd;
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.order-box.pending {
+  border-left: 5px solid #ffc107; /* Yellow for pending */
+  background-color: #fffde7;
+}
+
+.order-box.confirmed {
+  border-left: 5px solid #28a745; /* Green for confirmed */
+  background-color: #f1f8e9;
+}
+
+.order-box h3 {
+    margin-top: 0;
+}
+
+.timestamp {
+    font-style: italic;
+    font-size: 0.9em;
+    color: #666;
+}
+
+.clear-orders-btn {
+    background-color: #dc3545;
+}
+
+.clear-orders-btn:hover {
+    background-color: #c82333;
+}
+
+/* ==========================================================================
+   7. Payment Page Styles
+   ========================================================================== */
+.tab-buttons {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+.tab-button {
+    padding: 10px 20px;
+    border: 1px solid #ccc;
+    background-color: #f0f0f0;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    border-radius: 5px;
+}
+
+.tab-button.active {
+    background-color: #004080;
+    color: white;
+    border-color: #004080;
+}
+
+.payment-details-section {
+    border: 1px solid #eee;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.card-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ULU Global - Soft Drinks</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="page-header">
+    <h1>Select Your Drinks</h1>
+  </header>
+
+  <div class="page-container dashboard-container">
+    <p>Please select the drinks you wish to order:</p>
+
+    <div class="tab-buttons">
+      <button class="tab-button active" data-category="Carbonated Drinks">Carbonated Drinks</button>
+      <button class="tab-button" data-category="Non-Carbonated Drinks">Non-Carbonated Drinks</button>
+      <button class="tab-button" data-category="Energy Drinks">Energy Drinks</button>
+      <button class="tab-button" data-category="Dairy & Plant-Based Milk">Dairy & Plant-Based Milk</button>
+      <button class="tab-button" data-category="Water">Water</button>
+    </div>
+
+    <div id="drinksContainer">
+      </div>
+    <button id="viewCartBtn" class="button">Add to Cart</button><br>
+
+	 <center><a href="index.html" class="button">LOGOUT</a></center>
+  </div>
+
+  <script>
+    const drinksContainer = document.getElementById("drinksContainer");
+    const tabButtons = document.querySelectorAll('.tab-button');
+    let allDrinkSelections = {};
+
+    const categorizedDrinks = {
+      "Carbonated Drinks": {
+        "Coca-Cola": 1000, "Fanta": 1000, "Sprite": 1000, "Pepsi": 950,
+        "Mirinda": 950, "7 Up": 950, "Schweppes Tonic Water": 1100,
+        "Schweppes Soda Water": 1100, "Schweppes Bitter Lemon": 1100,
+        "Coca-Cola Zero Sugar": 1050, "Pepsi Max": 1000, "Mountain Dew": 1150,
+        "Dr Pepper": 1200, "Schweppes Dry Ginger Ale": 1100, "Coke Vanilla": 1050,
+        "Fanta Orange Zero": 1050, "Sprite Zero Sugar": 1050, "Krest Bitter Lemon": 950,
+        "Big Cola": 800, "Big Orange": 800, "Big Apple": 800,
+        "Schweppes Lemonade": 1100, "Schweppes Agrum": 1100,
+        "Schweppes Ginger Ale Light": 1150, "Fanta Grape": 1000,
+        "Fanta Black Currant": 1000, "Coca-Cola Cherry": 1050,
+        "Pepsi Vanilla": 1050
+      },
+      "Non-Carbonated Drinks": {
+        "La Casera Apple": 900, "Nutri-C Orange": 1100,
+        "Nutri-C Pineapple": 1100, "Bobo Fruit Drink Strawberry": 700,
+        "Bobo Fruit Drink Orange": 700, "Zobo Drink (Hibiscus)": 900,
+        "Kunu Drink (Millet)": 850, "Lacnor Essentials Apple": 1200,
+        "Lacnor Essentials Orange": 1200, "Capri-Sun Orange": 500,
+        "Capri-Sun Tropical": 500, "Maltina Pineapple": 1500,
+        "Maltina Vanilla": 1500
+      },
+      "Energy Drinks": {
+        "Fearless Energy Drink (Sugar-Free)": 1550, "Monster Energy Green": 1800,
+        "Red Bull Sugarfree": 2000, "Power Horse Classic": 1600,
+        "Power Horse Sugarfree": 1650, "Bullet Energy Drink": 1300,
+        "XS Energy Drink": 1700, "Predator Energy Drink": 1200,
+        "Boost Energy Drink": 1400
+      },
+      "Dairy & Plant-Based Milk": {
+        "Viju Milk Drink Strawberry": 1000, "Viju Milk Drink Chocolate": 1000,
+        "Hollandia Choco Malt": 1350, "Loya Milk (Ready-to-Drink)": 1200,
+        "Three Crowns Milk (Ready-to-Drink)": 1200, "Cowbell Milk (Ready-to-Drink)": 1150,
+        "Peak Milk (Ready-to-Drink)": 1250, "Farm Fresh Soy Milk": 1300,
+        "Soy Milk Plain": 1250, "Fresh Yoghurt (Plain)": 1400,
+        "Fresh Yoghurt (Strawberry)": 1450, "Fresh Yoghurt (Vanilla)": 1450
+      },
+      "Water": {
+        "Cway Water (Bottle)": 650, "Nestle Pure Life (Bottle)": 600,
+        "Dansani Water": 600, "Evian Water (Imported)": 2500,
+        "Perrier Sparkling Water": 2200, "San Pellegrino Sparkling Water": 2200,
+        "Coconut Water (Packaged)": 1500
+      }
+    };
+
+    function loadSelections() {
+        allDrinkSelections = JSON.parse(localStorage.getItem("uluAllSelections")) || {};
+        const activeCategory = document.querySelector('.tab-button.active').dataset.category;
+        displayDrinks(activeCategory);
+    }
+
+    function displayDrinks(category) {
+      drinksContainer.innerHTML = '';
+      const drinks = categorizedDrinks[category];
+      for (const drink in drinks) {
+        const price = drinks[drink];
+        const div = document.createElement("div");
+        div.classList.add("drink-card");
+        div.innerHTML = `
+          <input type="checkbox" id="${drink.replace(/\s/g, '-')}" class="drink-checkbox" data-name="${drink}" data-price="${price}">
+          <label for="${drink.replace(/\s/g, '-')}" class="drink-name">${drink}</label>
+          <span class="drink-price">₦${price.toLocaleString()}</span>
+        `;
+        drinksContainer.appendChild(div);
+        
+        const checkbox = document.getElementById(`${drink.replace(/\s/g, '-')}`);
+        if (allDrinkSelections[drink]) {
+            checkbox.checked = true;
+        }
+        
+        checkbox.addEventListener('change', (e) => {
+            allDrinkSelections[drink] = e.target.checked;
+            localStorage.setItem("uluAllSelections", JSON.stringify(allDrinkSelections));
+        });
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        loadSelections();
+    });
+
+    window.addEventListener('pageshow', function(event) {
+        // This event fires on initial page load AND when navigating back.
+        // It's the most reliable way to ensure the state is correct.
+        if (event.persisted) {
+            loadSelections();
+        }
+    });
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', function() {
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        const category = this.dataset.category;
+        displayDrinks(category);
+      });
+    });
+
+    document.getElementById("viewCartBtn").addEventListener("click", function() {
+      const selectedDrinks = [];
+      for (const drink in allDrinkSelections) {
+          if (allDrinkSelections[drink]) {
+              let price = 0;
+              for (const category in categorizedDrinks) {
+                  if (categorizedDrinks[category][drink]) {
+                      price = categorizedDrinks[category][drink];
+                      break;
+                  }
+              }
+              selectedDrinks.push({
+                  name: drink,
+                  price: price,
+                  quantity: 1
+              });
+          }
+      }
+
+      if (selectedDrinks.length === 0) {
+          alert("Please select at least one item.");
+          return;
+      }
+
+      localStorage.setItem("uluSelectedDrinks", JSON.stringify(selectedDrinks));
+      window.location.href = "confirm.html";
+    });
+  </script>
+</body>
+</html>

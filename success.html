@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Success - ULU Global</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="page-header">
+    <h1>Order Confirmation</h1>
+  </header>
+
+  <div class="page-container success-container">
+    <div class="success-message">
+      <img src="C:\Users\HP\Desktop\NEW ULU\Logo.png" alt="Success Checkmark" class="success-checkmark" style="width: 180px;">
+      <h2>Thank You for Your Order!</h2>
+      <p>Your order has been successfully placed and is being processed. You will receive a confirmation email shortly.</p>
+    </div>
+    <div class="order-receipt-section">
+        <h3>Order Receipt</h3>
+        <p><strong>Order Number:</strong> <span id="orderNumber"></span></p>
+        <hr>
+        <h4>Order Summary</h4>
+        <div id="receiptItems"></div>
+        <hr>
+        <p class="receipt-total"><strong>Total Amount Paid:</strong> ₦<span id="receiptTotal"></span></p>
+    </div>
+    <div class="navigation-buttons">
+      <a href="dashboard.html" class="button">Continue Shopping</a>
+      <a href="index.html" class="button">LOGOUT</a>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const confirmedOrders = JSON.parse(localStorage.getItem("uluConfirmedOrders")) || [];
+        const latestOrder = confirmedOrders[confirmedOrders.length - 1];
+
+        if (latestOrder) {
+            document.getElementById("orderNumber").textContent = new Date(latestOrder.timestamp).getTime();
+            document.getElementById("receiptTotal").textContent = latestOrder.totalAmount.toLocaleString();
+            const receiptItemsDiv = document.getElementById("receiptItems");
+            receiptItemsDiv.innerHTML = latestOrder.cartItems.map(item =>
+                `<p>${item.name} x${item.quantity} (₦${(item.price * item.quantity).toLocaleString()})</p>`
+            ).join('');
+        } else {
+            document.querySelector(".success-container").innerHTML = `
+                <div class="success-message">
+                    <p>No order found. Please <a href="dashboard.html">start a new order</a>.</p>
+                </div>
+            `;
+        }
+
+        // Clear the pending order history to start fresh for the next order
+        localStorage.removeItem("uluOrderHistory");
+    });
+  </script>
+</body>
+</html>

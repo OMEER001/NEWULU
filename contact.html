@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Contact Information - ULU Global</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="page-header">
+    <h1>Contact Information</h1>
+  </header>
+  <div class="page-container">
+    <form id="contactForm">
+      <div class="form-group">
+        <label for="name">Full Name:</label>
+        <input type="text" id="name" name="name" required>
+      </div>
+      <div class="form-group">
+        <label for="email">Email Address:</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone Number:</label>
+        <input type="tel" id="phone" name="phone" required>
+      </div>
+      <div class="form-group">
+        <label for="address">Delivery Address:</label>
+        <textarea id="address" name="address" rows="4" required></textarea>
+      </div>
+      <button type="submit" class="button">Save Contact Information</button>
+    </form>
+    <div id="contactMessage" class="hidden">
+      <p>Thank you! Your contact information has been saved successfully.</p>
+      <a href="dashboard.html" class="button">Go to Dashboard</a>
+    </div>
+  </div>
+  <script>
+    document.getElementById("contactForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+        const form = event.target;
+        const contactInfo = {
+            name: form.name.value,
+            email: form.email.value,
+            phone: form.phone.value,
+            address: form.address.value,
+        };
+        // Save to localStorage
+        localStorage.setItem("uluContactInfo", JSON.stringify(contactInfo));
+        alert("Contact information saved successfully!");
+        document.getElementById("contactForm").classList.add("hidden");
+        document.getElementById("contactMessage").classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>

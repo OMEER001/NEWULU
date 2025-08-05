@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Order History - ULU Global</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Specific styles for the order history page */
+    .order-box {
+        background: #f9f9f9;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        cursor: pointer;
+    }
+    .order-header h3 {
+        margin: 0;
+        font-size: 1.2em;
+        color: #004080;
+    }
+    .order-header .toggle-icon {
+        font-size: 1.5em;
+        transition: transform 0.3s ease;
+    }
+    .order-header.collapsed .toggle-icon {
+        transform: rotate(-90deg);
+    }
+    .order-details {
+        display: none;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+    }
+    .order-box.expanded .order-details {
+        display: block;
+    }
+    .order-details p {
+        margin: 5px 0;
+    }
+    .order-details ul {
+        list-style-type: none;
+        padding: 0;
+        margin: 10px 0;
+        border-left: 3px solid #007bff;
+        padding-left: 10px;
+    }
+    .order-details ul li {
+        margin-bottom: 5px;
+    }
+    .order-details ul li strong {
+        font-weight: normal;
+        color: #555;
+    }
+    .order-status.pending {
+      color: orange;
+      font-weight: bold;
+    }
+    .order-status.confirmed {
+      color: green;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <h1>My Order History</h1>
+  </header>
+
+  <div class="page-container">
+    <div id="ordersContainer">
+      <!-- Order history will be dynamically inserted here -->
+    </div>
+
+    <div class="back-button-container" style="text-align: center; margin-top: 40px;">
+      <a href="dashboard.html" class="button button-primary">Back to Shopping</a>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      displayOrders();
+    });
+
+    function displayOrders() {
+      const container = document.getElementById("ordersContainer");
+      container.innerHTML = '';
+
+      // Fetch all orders from local storage
+      const allOrders = JSON.parse(localStorage.getItem("uluOrderHistory")) || [];
+
+      // Filter for only orders that have been successfully confirmed
+      const successfulOrders = allOrders.filter(order => order.paymentStatus === 'Confirmed');
+
+      if (successfulOrders.length === 0) {
+        container.innerHTML = '<p style="text-align: center;">You have no successful orders yet.</p>';
+      } else {
+        // Sort orders by timestamp (most recent first)
+        successfulOrders.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+        successfulOrders.forEach(order => {
+          const orderBox = document.createElement("div");
+          orderBox.classList.add("order-box");
+          orderBox.classList.add("collapsed");
+
+          const orderDate = new Date(order.timestamp).toLocaleString();
+          const paymentStatusClass = order.paymentStatus && order.paymentStatus.toLowerCase().includes('confirmed') ? 'confirmed' : 'pending';
+
+          let orderItemsHtml = order.cartItems.map(item =>
+            `<li>${item.name} x ${item.quantity} - ₦${(item.price * item.quantity).toLocaleString()}</li>`
+          ).join('');
+
+          orderBox.innerHTML = `
+            <div class="order-header" onclick="toggleOrderDetails(this.parentNode)">
+              <h3>Order on ${orderDate}</h3>
+              <span class="toggle-icon">&#9660;</span>
+            </div>
+            <div class="order-details">
+              <p><strong>Total Amount:</strong> ₦${order.totalAmount.toLocaleString()}</p>
+              <p><strong>Payment Method:</strong> ${order.paymentMethod || 'N/A'}</p>
+              <p><strong>Payment Status:</strong> <span class="order-status ${paymentStatusClass}">${order.paymentStatus || 'N/A'}</span></p>
+              <p><strong>Items:</strong></p>
+              <ul>${orderItemsHtml}</ul>
+            </div>
+          `;
+          container.appendChild(orderBox);
+        });
+      }
+    }
+
+    function toggleOrderDetails(orderBox) {
+        orderBox.classList.toggle('expanded');
+    }
+  </script>
+</body>
+</html>
